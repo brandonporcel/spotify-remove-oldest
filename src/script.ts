@@ -6,8 +6,8 @@ import { getIdFromURL } from "./utils";
 dotenv.config();
 
 // 🎧💿📀🎧💿📀🎧💿📀🎧💿📀🎧💿📀🎧💿📀🎧💿📀🎧💿📀🎧💿📀
-const DELETE_FROM_LIKED_SONGS = true;
-const PLAYLIST_IDS: string[] = ["5M0teXNh3hNHp5dAADP5lO"];
+const DELETE_FROM_LIKED_SONGS = false;
+const PLAYLIST_IDS: string[] = ["2RG4fDzOyMtwdjmRJVKfkn"];
 
 const credentials = {
   client_id: process.env.CLIENT_ID,
