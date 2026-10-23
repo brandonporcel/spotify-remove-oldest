@@ -5,9 +5,11 @@ import handleDeleteOldestPlaylist from "./actions/delete-oldest-playlist";
 import { getIdFromURL } from "./utils";
 dotenv.config();
 
+
 // 🎧💿📀🎧💿📀🎧💿📀🎧💿📀🎧💿📀🎧💿📀🎧💿📀🎧💿📀🎧💿📀
 const DELETE_FROM_LIKED_SONGS = false;
 const PLAYLIST_IDS: string[] = ["2RG4fDzOyMtwdjmRJVKfkn"];
+
 
 const credentials = {
   client_id: process.env.CLIENT_ID,
