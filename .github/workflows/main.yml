@@ -1,4 +1,4 @@
-name: Spotify Script that Removes First Song of Playlist & liked songs
+name: Remove oldest song from liked songs and playlists
 
 on:
   schedule:
@@ -6,30 +6,36 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 jobs:
-  run_script_js:
+  remove_oldest:
     runs-on: ubuntu-latest
 
     env:
       CLIENT_ID: ${{ secrets.CLIENT_ID }}
       CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
       REFRESH_TOKEN: ${{ secrets.REFRESH_TOKEN }}
+      # Optional repository variables; the script falls back to its defaults
+      # when they are not set.
+      PLAYLIST_IDS: ${{ vars.PLAYLIST_IDS }}
+      DELETE_FROM_LIKED_SONGS: ${{ vars.DELETE_FROM_LIKED_SONGS }}
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
 
       - name: Use Node.js
-        uses: actions/setup-node@v2
+        uses: actions/setup-node@v4
         with:
-          node-version: "16"
+          node-version: "20"
+          cache: "npm"
 
       - name: Install dependencies
         run: npm install
 
-      - name: Make build
+      - name: Build
         run: npm run build
 
-      - name: Run dist/script.js
+      - name: Remove oldest songs
         run: node dist/script.js

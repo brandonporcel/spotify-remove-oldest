@@ -13,7 +13,7 @@ const {
   CLIENT_SECRET: client_secret,
   PORT = 8888,
 } = process.env;
-const redirect_uri = `http://localhost:${PORT}/callback`;
+const redirect_uri = `http://127.0.0.1:${PORT}/callback`;
 
 const app = express();
 app.use(express.static(__dirname + "/public"));
@@ -161,27 +161,26 @@ const setTerminalPrompts = async (): Promise<{
   if (playlists) {
     console.log(
       color.cyan(
-        "\n📝 Agrega las URLs(o ids) de las playlists una a una. Deja vacío y presiona Enter o escribe 'listo' cuando termines."
+        "\n📝 Pega las URLs o IDs de las playlists separadas por coma o espacio."
       )
     );
 
-    let addingPlaylists = true;
-    while (addingPlaylists) {
-      const { uri } = await prompts({
-        type: "text",
-        name: "uri",
-        message: color.cyan(
-          "URL(o id) de la playlist (o deja vacío/'listo' para terminar):"
-        ),
-      });
+    const { uriList } = await prompts({
+      type: "text",
+      name: "uriList",
+      message: color.cyan("Playlists (ej: <url1>, <url2>):"),
+    });
 
-      if (uri.trim().toLowerCase() === "listo" || uri.trim() === "") {
-        addingPlaylists = false;
-      } else if (uri.trim()) {
-        playlistURIs.push(uri.trim());
-        console.log(color.gray(`✅ URL agregada: ${uri.trim()}`));
-      }
-    }
+    const rawUris = typeof uriList === "string" ? uriList : "";
+
+    playlistURIs = [
+      ...new Set(
+        rawUris
+          .split(/[\s,]+/)
+          .map((uri: string) => uri.trim())
+          .filter(Boolean)
+      ),
+    ];
 
     if (playlistURIs.length > 0) {
       console.log(color.cyan("\n✅ Playlists a procesar:"));
@@ -211,12 +210,18 @@ const main = async () => {
 
   if (liked) {
     try {
-      const songName = await handleDeleteOldestLiked(getToken);
-      console.log(
-        color.bgGreen(
-          `❤️  La canción '${songName}' fue eliminada de 'liked songs'.`
-        )
-      );
+      const deleted = await handleDeleteOldestLiked(getToken);
+      if (deleted) {
+        console.log(
+          color.bgGreen(
+            `❤️  La canción '${deleted.name}' fue eliminada de 'liked songs' (agregada el ${deleted.addedAt}).`
+          )
+        );
+      } else {
+        console.log(
+          color.yellow("⚠️ No se encontraron canciones en 'liked songs'.")
+        );
+      }
     } catch (error: any) {
       console.log(
         color.red("❌ Error al eliminar de 'liked songs':"),
@@ -234,7 +239,9 @@ const main = async () => {
           color.bgGreen(
             `💟 La canción '${
               song.name
-            }' fue eliminada de la playlist ${color.italic(song.playlist)}.`
+            }' fue eliminada de la playlist ${color.italic(
+              song.playlist
+            )} (agregada el ${song.addedAt}).`
           )
         );
       });
